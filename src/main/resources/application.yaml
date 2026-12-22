@@ -1,6 +1,16 @@
 spring:
   application:
     name: tokengate
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: chat-completions
+              uri: ${TOKENGATE_PRIMARY_UPSTREAM_URL:http://localhost:8081}
+              predicates:
+                - Path=/v1/chat/completions
+                - Method=POST
   r2dbc:
     url: r2dbc:postgresql://localhost:5432/tokengate
     username: ${POSTGRES_USER:tokengate}
