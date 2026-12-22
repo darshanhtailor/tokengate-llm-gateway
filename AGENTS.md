@@ -19,16 +19,17 @@ Multi-tenant reactive LLM API gateway (`Java 21+`, `Spring Boot 4.2` + `Spring C
 ## Commands
 - Stack check: `docker compose config --quiet`
 - Start infra: `docker compose up -d`
-- Backend test: `cd gateway && ./gradlew test`
-- Backend build: `cd gateway && ./gradlew bootJar`
+- Backend test: `./gradlew test`
+- Backend build: `./gradlew bootJar`
 - Load test: `k6 run loadtest/tokengate.js`
 
 ## Non-Negotiable Rules
-1. Never block Netty event-loop threads in `gateway/`. Use R2DBC or offload JDBC/`pgvector` work to `Schedulers.boundedElastic()`.
+1. Never block Netty event-loop threads in `src/`. Use R2DBC or offload JDBC/`pgvector` work to `Schedulers.boundedElastic()`.
 2. Every cache lookup, rate-limit key, and DB query MUST be scoped by `tenant_id`.
 3. Never log or commit raw API keys or unredacted PII. Store only SHA-256 key hashes.
 4. Keep edits minimal and scoped to the current task in `docs/TASKS.md`. Do not add unrequested abstractions.
-5. For gateway/ changes, verify with ./gradlew test. For docker-compose.yml or observability changes, verify with docker compose config --quiet.
+5. For src/ changes, verify with ./gradlew test. For docker-compose.yml or observability changes, verify with docker compose config --quiet.
+6. Base package: `com.tokengate.gateway` (Gradle Groovy DSL: `build.gradle`, never `pom.xml`).
 
 ## Subagent Routing Notes
 - `scout`: locate files, symbols, configs, and call sites before editing.

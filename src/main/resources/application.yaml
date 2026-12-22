@@ -1,3 +1,13 @@
 spring:
   application:
-    name: gateway
+    name: tokengate
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/tokengate
+    username: ${POSTGRES_USER:tokengate}
+    password: ${POSTGRES_PASSWORD:tokengate}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    url: ${TOKENGATE_DB_JDBC_URL:jdbc:postgresql://localhost:5432/tokengate}
+    user: ${TOKENGATE_DB_USER:tokengate}
+    password: ${TOKENGATE_DB_PASSWORD:tokengate}
+    driver-class-name: org.postgresql.Driver

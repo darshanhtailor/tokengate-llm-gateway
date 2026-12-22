@@ -1,9 +1,9 @@
 # TokenGate Roadmap
 
 ## Phase 1 — Infrastructure & Proxy Skeleton
-- [ ] Create `docker-compose.yml` (postgres pg16+pgvector, redis 7.4, kafka 3.7 KRaft, wiremock primary/secondary, prometheus, grafana)
-- [ ] Scaffold gateway/ (Java 21+, Gradle Groovy DSL with build.gradle + ./gradlew, Spring Boot 4.2, Spring Cloud 2026.0, spring-cloud-starter-gateway-server-webflux, Actuator + Micrometer 2 Prometheus)
-- [ ] Add Liquibase migration for `tenants`, `api_keys`, `semantic_cache`, `usage_events` + seed 2 tenants
+- [x] Create `docker-compose.yml` (postgres pg16+pgvector, redis 7.4, kafka 3.7 KRaft, wiremock primary/secondary, prometheus, grafana)
+- [x] Initialize SB4 (Java 21+, Gradle Groovy DSL with build.gradle + ./gradlew, Spring Boot 4.2, Spring Cloud 2026.0, spring-cloud-starter-gateway-server-webflux, Actuator + Micrometer 2 Prometheus)
+- [x] Add Liquibase migration for `tenants`, `api_keys`, `semantic_cache`, `usage_events` + seed 2 tenants
 - [ ] Implement `AuthFilter` (`X-API-Key` SHA-256 + Caffeine cache) and proxy `/v1/chat/completions` to WireMock using `spring.cloud.gateway.server.webflux.routes`
 
 ## Phase 2 — Rate Limits & Guardrails

@@ -3,7 +3,7 @@
 services:
   # PostgreSQL 16 with pgvector for semantic cache and usage tracking
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     container_name: tokengate-postgres
     environment:
       POSTGRES_USER: tokengate
@@ -11,7 +11,7 @@ services:
       POSTGRES_DB: tokengate
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
     ports:
       - "5432:5432"
     healthcheck:
