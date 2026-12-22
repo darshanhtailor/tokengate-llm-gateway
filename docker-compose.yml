@@ -1,0 +1,145 @@
+
+
+services:
+  # PostgreSQL 16 with pgvector for semantic cache and usage tracking
+  postgres:
+    image: postgres:16
+    container_name: tokengate-postgres
+    environment:
+      POSTGRES_USER: tokengate
+      POSTGRES_PASSWORD: tokengate
+      POSTGRES_DB: tokengate
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tokengate -d tokengate"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tokengate-net
+
+  # Redis 7.4 for caching, rate limiting, and Lua scripts
+  redis:
+    image: redis:7.4
+    container_name: tokengate-redis
+    command: ["--save", "", "--appendonly", "no"]  # optimize for in-memory cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tokengate-net
+
+  # Kafka 3.7 in KRaft mode (standalone, no Zookeeper)
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: tokengate-kafka
+    environment:
+      KRAFT_ENABLED: "yes"
+      BROKER_ID: "1"
+      ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      LISTENERS: PLAINTEXT://0.0.0.0:9092
+      ZOOKEEPER_CONNECT: ""
+      OFFSET_TOPIC_REPLICATION_FACTOR: "1"
+      TRANSACTION_STATE_TOPIC_REPLICATION_FACTOR: "1"
+      SECURITY_PROTOCOL_PLAINTEXTTEXT: "PLAINTEXT"
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafkalog:/bitnami/kafka/logs
+    healthcheck:
+      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tokengate-net
+
+  # WireMock primary on 8081
+  wiremock-primary:
+    image: wiremock/wiremock:3.2.0
+    container_name: tokengate-wiremock-primary
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./infra/wiremock-primary:/home/wiremock
+    command: ["--verbose", "--port", "8080", "--root", "/home/wiremock"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/__admin/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tokengate-net
+
+  # WireMock secondary on 8082
+  wiremock-secondary:
+    image: wiremock/wiremock:3.2.0
+    container_name: tokengate-wiremock-secondary
+    ports:
+      - "8082:8080"
+    volumes:
+      - ./infra/wiremock-secondary:/home/wiremock
+    command: ["--verbose", "--port", "8080", "--root", "/home/wiremock"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/__admin/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tokengate-net
+
+  # Prometheus for scraping gateway metrics
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: tokengate-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.templates=/etc/prometheus/consoles"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tokengate-net
+
+  # Grafana for dashboard provisioning
+  grafana:
+    image: grafana/grafana:latest
+    container_name: tokengate-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks:
+      - tokengate-net
+
+networks:
+  tokengate-net:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
+  kafkalog:
+  prometheus-data:

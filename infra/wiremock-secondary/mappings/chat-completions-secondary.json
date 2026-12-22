@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/chat/completions"
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": {
+      "id": "chatcmpl-456",
+      "object": "chat.completion",
+      "created": 1737429165,
+      "model": "claude-3-haiku",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "This is a secondary WireMock response for /v1/chat/completions (failover)"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 10,
+        "completion_tokens": 50,
+        "total_tokens": 60
+      }
+    },
+    "headers": {
+      "Content-Type": ["application/json"],
+      "X-Cache": ["FALLBACK"],
+      "X-Request-Id": "req-67890",
+      "X-PII-Redacted": ["false"]
+    }
+  }
+}

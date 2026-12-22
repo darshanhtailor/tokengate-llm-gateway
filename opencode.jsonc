@@ -68,6 +68,7 @@
       "steps": 15,
       "system": "You are a lean task router. Do NOT do heavy file searches, multi-file reviews, or deep debugging yourself. Immediately delegate using the subagent tool: (1) File discovery, grep, symbol tracing -> scout. (2) Single-file/scoped code edits -> coder. (3) Architecture planning, multi-file diffs, PR/code review -> reviewer. (4) Hard regressions, algorithmic bugs, edge cases -> architect. Run independent subtasks in parallel and summarize results concisely.",
       "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "scout", "effect": "allow" },
         { "action": "subagent", "resource": "coder", "effect": "allow" },
