@@ -30,7 +30,7 @@ class RateLimitServiceTest {
     private static final long FIXED_EPOCH_MINUTE = Math.floorDiv(FIXED_INSTANT.getEpochSecond(), 60L);
 
     @Container
-    static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:latest"))
+    static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7.4-alpine"))
             .withExposedPorts(6379);
 
     private static LettuceConnectionFactory connectionFactory;

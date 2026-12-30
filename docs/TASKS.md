@@ -10,7 +10,7 @@
 - [x] Implement atomic Redis Lua script for RPM + TPM reserve/reconcile (`spring-boot-starter-data-redis-reactive`)
 - [x] Return `429` with `Retry-After` on quota exceed + tiered Redis-outage fallback
 - [x] Implement regex PII redactor (`X-PII-Redacted` header)
-- [ ] Add JUnit 5 + Testcontainers tests for Auth, Lua race conditions, and PII masking
+- [x] Add JUnit 5 + Testcontainers tests for Auth, Lua race conditions, and PII masking
 
 ## Phase 3 — Semantic Cache & Failover
 - [ ] Implement exact-match cache (`prompt_hash`) in Redis
