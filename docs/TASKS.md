@@ -1,16 +1,16 @@
 # TokenGate Roadmap
 
 ## Phase 1 — Infrastructure & Proxy Skeleton
-- [ ] Create `docker-compose.yml` (postgres pg16+pgvector, redis 7.4, kafka 3.7 KRaft, wiremock primary/secondary, prometheus, grafana)
-- [ ] Scaffold gateway/ (Java 21+, Gradle Groovy DSL with build.gradle + ./gradlew, Spring Boot 4.2, Spring Cloud 2026.0, spring-cloud-starter-gateway-server-webflux, Actuator + Micrometer 2 Prometheus)
-- [ ] Add Liquibase migration for `tenants`, `api_keys`, `semantic_cache`, `usage_events` + seed 2 tenants
-- [ ] Implement `AuthFilter` (`X-API-Key` SHA-256 + Caffeine cache) and proxy `/v1/chat/completions` to WireMock using `spring.cloud.gateway.server.webflux.routes`
+- [x] Create `docker-compose.yml` (postgres pg16+pgvector, redis 7.4, kafka 3.7 KRaft, wiremock primary/secondary, prometheus, grafana)
+- [x] Initialize SB4 (Java 21+, Gradle Groovy DSL with build.gradle + ./gradlew, Spring Boot 4.2, Spring Cloud 2026.0, spring-cloud-starter-gateway-server-webflux, Actuator + Micrometer 2 Prometheus)
+- [x] Add Liquibase migration for `tenants`, `api_keys`, `semantic_cache`, `usage_events` + seed 2 tenants
+- [x] Implement `AuthFilter` (`X-API-Key` SHA-256 + Caffeine cache) and proxy `/v1/chat/completions` to WireMock using `spring.cloud.gateway.server.webflux.routes`
 
 ## Phase 2 — Rate Limits & Guardrails
-- [ ] Implement atomic Redis Lua script for RPM + TPM reserve/reconcile (`spring-boot-starter-data-redis-reactive`)
-- [ ] Return `429` with `Retry-After` on quota exceed + tiered Redis-outage fallback
-- [ ] Implement regex PII redactor (`X-PII-Redacted` header)
-- [ ] Add JUnit 5 + Testcontainers tests for Auth, Lua race conditions, and PII masking
+- [x] Implement atomic Redis Lua script for RPM + TPM reserve/reconcile (`spring-boot-starter-data-redis-reactive`)
+- [x] Return `429` with `Retry-After` on quota exceed + tiered Redis-outage fallback
+- [x] Implement regex PII redactor (`X-PII-Redacted` header)
+- [x] Add JUnit 5 + Testcontainers tests for Auth, Lua race conditions, and PII masking
 
 ## Phase 3 — Semantic Cache & Failover
 - [ ] Implement exact-match cache (`prompt_hash`) in Redis
